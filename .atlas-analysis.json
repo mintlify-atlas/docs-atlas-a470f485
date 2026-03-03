@@ -1,0 +1,171 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Drift Rust SDK",
+  "projectDescription": "High-performance Rust SDK for building offchain clients for Drift V2 protocol on Solana",
+  "theme": "aspen",
+  "primaryColor": "#9945FF",
+  "lightColor": "#14F195",
+  "darkColor": "#9945FF",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core-concepts/drift-client",
+              "core-concepts/subscription-model",
+              "core-concepts/markets-and-oracles",
+              "core-concepts/accounts-and-positions"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/connecting-to-drift",
+              "guides/subscribing-to-updates",
+              "guides/placing-orders",
+              "guides/managing-positions",
+              "guides/using-dlob",
+              "guides/grpc-subscriptions",
+              "guides/jit-trading"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/overview",
+              "examples/market-maker",
+              "examples/dlob-builder",
+              "examples/event-subscriber",
+              "examples/swift-orders"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Client",
+            "pages": [
+              "api/drift-client",
+              "api/context",
+              "api/wallet"
+            ]
+          },
+          {
+            "group": "Markets",
+            "pages": [
+              "api/markets/spot-market",
+              "api/markets/perp-market",
+              "api/markets/market-map"
+            ]
+          },
+          {
+            "group": "Oracles",
+            "pages": [
+              "api/oracles/oracle-map",
+              "api/oracles/oracle-price-data"
+            ]
+          },
+          {
+            "group": "Accounts",
+            "pages": [
+              "api/accounts/user",
+              "api/accounts/user-stats",
+              "api/accounts/account-map"
+            ]
+          },
+          {
+            "group": "Orders & Positions",
+            "pages": [
+              "api/orders/order",
+              "api/orders/transaction-builder",
+              "api/positions/perp-position",
+              "api/positions/spot-position"
+            ]
+          },
+          {
+            "group": "DLOB",
+            "pages": [
+              "api/dlob/dlob-overview",
+              "api/dlob/dlob-builder",
+              "api/dlob/order-matching"
+            ]
+          },
+          {
+            "group": "Subscribers",
+            "pages": [
+              "api/subscribers/websocket",
+              "api/subscribers/grpc",
+              "api/subscribers/event-subscriber",
+              "api/subscribers/swift-order-subscriber"
+            ]
+          },
+          {
+            "group": "Math",
+            "pages": [
+              "api/math/margin",
+              "api/math/leverage",
+              "api/math/liquidation",
+              "api/math/auction"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/market-id",
+              "api/types/errors",
+              "api/types/events"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time WebSocket and gRPC subscription model",
+    "Spot and perpetual market trading",
+    "Oracle price feed integration",
+    "Decentralized Limit Order Book (DLOB)",
+    "Transaction building and signing",
+    "Position and margin management",
+    "JIT (Just-In-Time) trading support",
+    "Event streaming and monitoring",
+    "Swift order execution",
+    "Cross-platform support (x86_64)"
+  ],
+  "publicApiSurface": [
+    "DriftClient::new()",
+    "DriftClient::subscribe_markets()",
+    "DriftClient::subscribe_oracles()",
+    "DriftClient::grpc_subscribe()",
+    "DriftClient::get_user_account()",
+    "DriftClient::get_spot_market_account()",
+    "DriftClient::get_perp_market_account()",
+    "DriftClient::oracle_price()",
+    "DriftClient::init_tx()",
+    "DriftClient::sign_and_send()",
+    "DriftClient::all_orders()",
+    "DriftClient::all_positions()",
+    "DriftClient::subscribe_swift_orders()",
+    "TransactionBuilder::place_orders()",
+    "TransactionBuilder::cancel_orders()",
+    "TransactionBuilder::modify_order()",
+    "Wallet::derive_user_account()",
+    "DLOB::new()",
+    "EventSubscriber::subscribe()",
+    "Context::MainNet",
+    "Context::DevNet"
+  ]
+}
