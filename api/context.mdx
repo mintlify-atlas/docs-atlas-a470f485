@@ -1,0 +1,219 @@
+---
+title: Context
+description: Network configuration for drift-rs SDK
+---
+
+The `Context` type defines the network configuration for connecting to Drift Protocol on different Solana networks.
+
+## Overview
+
+```rust
+pub struct Context {
+    name: &'static str,
+    luts: &'static [Pubkey],
+    pyth: Pubkey,
+}
+```
+
+Context contains network-specific variables necessary for interacting with the Drift program:
+
+- Market lookup tables (LUTs) for transaction compression
+- Pyth oracle program ID
+- Network identifier
+
+## Constants
+
+### Context::MainNet
+
+Use this for production MainNet connections.
+
+```rust
+pub const MainNet: Context
+```
+
+**Example:**
+
+```rust
+use drift_rs::{DriftClient, Context, Wallet};
+use solana_rpc_client::nonblocking::rpc_client::RpcClient;
+
+let client = DriftClient::new(
+    Context::MainNet,
+    RpcClient::new("https://api.mainnet-beta.solana.com".to_string()),
+    wallet,
+).await?;
+```
+
+### Context::DevNet
+
+Use this for DevNet testing.
+
+```rust
+pub const DevNet: Context
+```
+
+**Example:**
+
+```rust
+let client = DriftClient::new(
+    Context::DevNet,
+    RpcClient::new("https://api.devnet.solana.com".to_string()),
+    wallet,
+).await?;
+```
+
+## Methods
+
+### luts()
+
+Get the address lookup tables for this network.
+
+```rust
+pub fn luts(&self) -> &'static [Pubkey]
+```
+
+Returns the list of lookup table public keys that contain frequently used addresses for the Drift protocol on this network.
+
+### pyth_program_id()
+
+Get the Pyth oracle program ID for this network.
+
+```rust
+pub fn pyth_program_id(&self) -> &Pubkey
+```
+
+Returns the address of the Pyth program used for oracle price feeds.
+
+### name()
+
+Get the network name.
+
+```rust
+pub fn name(&self) -> &'static str
+```
+
+Returns `"mainnet"` or `"devnet"`.
+
+## Lookup Tables
+
+Lookup tables (LUTs) are used to compress transactions by storing frequently used addresses. The Drift program uses lookup tables to reduce transaction sizes.
+
+**MainNet LUTs:**
+
+```rust
+const LUTS_MAINNET: &[Pubkey] = &[
+    // MainNet lookup tables
+];
+```
+
+**DevNet LUTs:**
+
+```rust
+const LUTS_DEVNET: &[Pubkey] = &[
+    // DevNet lookup tables  
+];
+```
+
+## Usage with TransactionBuilder
+
+The Context is automatically used when creating transactions:
+
+```rust
+let client = DriftClient::new(
+    Context::MainNet,
+    rpc_client,
+    wallet,
+).await?;
+
+// Context is used internally for lookup tables
+let tx = client
+    .init_tx(&subaccount, false)
+    .await?
+    .place_orders(vec![order])
+    .build();
+```
+
+## Oracle Program IDs
+
+Each network uses a different Pyth program address:
+
+**MainNet Pyth:**
+```rust
+pub const ID: Pubkey = solana_program::pubkey!("FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH");
+```
+
+**DevNet Pyth:**
+```rust
+pub const ID_DEVNET: Pubkey = solana_program::pubkey!("gSbePebfvPy7tRqimPoVecS2UsBvYv46ynrzWocc92s");
+```
+
+## Network Selection Best Practices
+
+<Note>
+**Always use the correct Context for your network**
+
+- Use `Context::MainNet` for production applications
+- Use `Context::DevNet` for testing and development
+- Never mix contexts (e.g., MainNet context with DevNet RPC)
+</Note>
+
+<Warning>
+**RPC and Context Must Match**
+
+Ensure your RPC endpoint matches your Context:
+
+```rust
+// ✅ Correct
+let client = DriftClient::new(
+    Context::MainNet,
+    RpcClient::new("https://api.mainnet-beta.solana.com".to_string()),
+    wallet,
+).await?;
+
+// ❌ Incorrect - Context and RPC mismatch
+let client = DriftClient::new(
+    Context::MainNet,  // MainNet context
+    RpcClient::new("https://api.devnet.solana.com".to_string()),  // DevNet RPC
+    wallet,
+).await?;
+```
+</Warning>
+
+## Complete Example
+
+```rust
+use drift_rs::{DriftClient, Context, Wallet};
+use solana_rpc_client::nonblocking::rpc_client::RpcClient;
+use solana_sdk::signature::Keypair;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let wallet = Wallet::new(Keypair::new());
+    
+    // Connect to MainNet
+    let mainnet_client = DriftClient::new(
+        Context::MainNet,
+        RpcClient::new("https://api.mainnet-beta.solana.com".to_string()),
+        wallet.clone(),
+    ).await?;
+    
+    println!("Connected to: {}", mainnet_client.context.name());
+    println!("Using {} lookup tables", mainnet_client.context.luts().len());
+    
+    // Connect to DevNet for testing
+    let devnet_client = DriftClient::new(
+        Context::DevNet,
+        RpcClient::new("https://api.devnet.solana.com".to_string()),
+        wallet,
+    ).await?;
+    
+    println!("Connected to: {}", devnet_client.context.name());
+    
+    Ok(())
+}
+```
+
+## See Also
+
+- [DriftClient](/api/drift-client) - Main client API
+- [Wallet](/api/wallet) - Key management

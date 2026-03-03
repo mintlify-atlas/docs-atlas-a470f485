@@ -1,0 +1,338 @@
+---
+title: "Order Types"
+description: "Order struct and related types for managing orders in drift-rs SDK"
+---
+
+## Order
+
+Represents an order in the Drift protocol. Contains all information about an order including its status, type, price, and fill information.
+
+### Fields
+
+<ParamField path="slot" type="u64">
+  Slot when the order was placed
+</ParamField>
+
+<ParamField path="price" type="u64">
+  The limit price for the order (in quote asset units)
+</ParamField>
+
+<ParamField path="base_asset_amount" type="u64">
+  The amount of base asset to buy or sell
+</ParamField>
+
+<ParamField path="base_asset_amount_filled" type="u64">
+  The amount of base asset filled so far
+</ParamField>
+
+<ParamField path="quote_asset_amount_filled" type="u64">
+  The amount of quote asset filled so far
+</ParamField>
+
+<ParamField path="trigger_price" type="u64">
+  Price at which a trigger order will be executed
+</ParamField>
+
+<ParamField path="auction_start_price" type="i64">
+  Starting price for auction orders
+</ParamField>
+
+<ParamField path="auction_end_price" type="i64">
+  Ending price for auction orders
+</ParamField>
+
+<ParamField path="max_ts" type="i64">
+  Maximum timestamp for order validity
+</ParamField>
+
+<ParamField path="oracle_price_offset" type="i32">
+  Offset from oracle price for oracle-based orders
+</ParamField>
+
+<ParamField path="order_id" type="u32">
+  Unique order ID assigned by the protocol
+</ParamField>
+
+<ParamField path="market_index" type="u16">
+  Index of the market this order is for
+</ParamField>
+
+<ParamField path="status" type="OrderStatus">
+  Current status of the order (e.g., Open, Filled, Cancelled)
+</ParamField>
+
+<ParamField path="order_type" type="OrderType">
+  Type of order (e.g., Market, Limit, TriggerMarket, TriggerLimit)
+</ParamField>
+
+<ParamField path="market_type" type="MarketType">
+  Whether this is a Spot or Perp order
+</ParamField>
+
+<ParamField path="user_order_id" type="u8">
+  User-defined order ID for easier tracking
+</ParamField>
+
+<ParamField path="existing_position_direction" type="PositionDirection">
+  Direction of the existing position (Long or Short)
+</ParamField>
+
+<ParamField path="direction" type="PositionDirection">
+  Direction of this order (Long or Short)
+</ParamField>
+
+<ParamField path="reduce_only" type="bool">
+  If true, order can only reduce an existing position
+</ParamField>
+
+<ParamField path="post_only" type="bool">
+  If true, order will only be placed as a maker order
+</ParamField>
+
+<ParamField path="immediate_or_cancel" type="bool">
+  If true, order will be cancelled if not immediately filled
+</ParamField>
+
+<ParamField path="trigger_condition" type="OrderTriggerCondition">
+  Condition for trigger orders (Above, Below, etc.)
+</ParamField>
+
+<ParamField path="auction_duration" type="u8">
+  Duration of the auction period in slots
+</ParamField>
+
+<ParamField path="posted_slot_tail" type="u8">
+  Lower 8 bits of the slot when order was posted
+</ParamField>
+
+<ParamField path="bit_flags" type="u8">
+  Bit flags for additional order properties
+</ParamField>
+
+---
+
+## OrderParams
+
+Parameters used to place a new order. This struct is passed to order placement functions.
+
+### Fields
+
+<ParamField path="order_type" type="OrderType" required>
+  Type of order (Market, Limit, TriggerMarket, TriggerLimit, Oracle)
+</ParamField>
+
+<ParamField path="market_type" type="MarketType" required>
+  Spot or Perp market
+</ParamField>
+
+<ParamField path="direction" type="PositionDirection" required>
+  Long or Short
+</ParamField>
+
+<ParamField path="user_order_id" type="u8" required>
+  User-defined ID for tracking (0-255)
+</ParamField>
+
+<ParamField path="base_asset_amount" type="u64" required>
+  Amount of base asset to trade
+</ParamField>
+
+<ParamField path="price" type="u64" required>
+  Limit price for the order
+</ParamField>
+
+<ParamField path="market_index" type="u16" required>
+  Index of the market to trade on
+</ParamField>
+
+<ParamField path="reduce_only" type="bool" required>
+  Whether this order can only reduce existing position
+</ParamField>
+
+<ParamField path="post_only" type="PostOnlyParam" required>
+  Post-only behavior (None, MustPostOnly, TryPostOnly, Slide)
+</ParamField>
+
+<ParamField path="bit_flags" type="u8" required>
+  Additional order flags
+</ParamField>
+
+<ParamField path="max_ts" type="Option<i64>">
+  Maximum timestamp for order validity
+</ParamField>
+
+<ParamField path="trigger_price" type="Option<u64>">
+  Trigger price for conditional orders
+</ParamField>
+
+<ParamField path="trigger_condition" type="OrderTriggerCondition" required>
+  Trigger condition (Above, Below, TriggeredAbove, TriggeredBelow)
+</ParamField>
+
+<ParamField path="oracle_price_offset" type="Option<i32>">
+  Offset from oracle price (for oracle orders)
+</ParamField>
+
+<ParamField path="auction_duration" type="Option<u8>">
+  Duration of auction period in slots
+</ParamField>
+
+<ParamField path="auction_start_price" type="Option<i64>">
+  Starting price for auction
+</ParamField>
+
+<ParamField path="auction_end_price" type="Option<i64>">
+  Ending price for auction
+</ParamField>
+
+### Example
+
+```rust
+use drift_rs::types::{OrderParams, OrderType, MarketType, PositionDirection, PostOnlyParam, OrderTriggerCondition};
+
+// Create a limit order
+let order_params = OrderParams {
+    order_type: OrderType::Limit,
+    market_type: MarketType::Perp,
+    direction: PositionDirection::Long,
+    user_order_id: 1,
+    base_asset_amount: 1_000_000_000, // 1 SOL (9 decimals)
+    price: 100_000_000, // $100 (6 decimals)
+    market_index: 0,
+    reduce_only: false,
+    post_only: PostOnlyParam::None,
+    bit_flags: 0,
+    max_ts: None,
+    trigger_price: None,
+    trigger_condition: OrderTriggerCondition::Above,
+    oracle_price_offset: None,
+    auction_duration: None,
+    auction_start_price: None,
+    auction_end_price: None,
+};
+```
+
+---
+
+## ModifyOrderParams
+
+Parameters for modifying an existing order. All fields are optional - only specified fields will be updated.
+
+### Fields
+
+<ParamField path="direction" type="Option<PositionDirection>">
+  Update order direction
+</ParamField>
+
+<ParamField path="base_asset_amount" type="Option<u64>">
+  Update base asset amount
+</ParamField>
+
+<ParamField path="price" type="Option<u64>">
+  Update limit price
+</ParamField>
+
+<ParamField path="reduce_only" type="Option<bool>">
+  Update reduce-only flag
+</ParamField>
+
+<ParamField path="post_only" type="Option<PostOnlyParam>">
+  Update post-only behavior
+</ParamField>
+
+<ParamField path="bit_flags" type="Option<u8>">
+  Update bit flags
+</ParamField>
+
+<ParamField path="max_ts" type="Option<i64>">
+  Update maximum timestamp
+</ParamField>
+
+<ParamField path="trigger_price" type="Option<u64>">
+  Update trigger price
+</ParamField>
+
+<ParamField path="trigger_condition" type="Option<OrderTriggerCondition>">
+  Update trigger condition
+</ParamField>
+
+<ParamField path="oracle_price_offset" type="Option<i32>">
+  Update oracle price offset
+</ParamField>
+
+<ParamField path="auction_duration" type="Option<u8>">
+  Update auction duration
+</ParamField>
+
+<ParamField path="auction_start_price" type="Option<i64>">
+  Update auction start price
+</ParamField>
+
+<ParamField path="auction_end_price" type="Option<i64>">
+  Update auction end price
+</ParamField>
+
+<ParamField path="policy" type="Option<u8>">
+  Modification policy
+</ParamField>
+
+### Example
+
+```rust
+use drift_rs::types::ModifyOrderParams;
+
+// Modify only the price of an existing order
+let modify_params = ModifyOrderParams {
+    price: Some(105_000_000), // Update to $105
+    ..Default::default()
+};
+```
+
+---
+
+## Enums
+
+### OrderType
+
+```rust
+pub enum OrderType {
+    Market,
+    Limit,
+    TriggerMarket,
+    TriggerLimit,
+    Oracle,
+}
+```
+
+### OrderStatus
+
+```rust
+pub enum OrderStatus {
+    Init,
+    Open,
+    Filled,
+    Cancelled,
+}
+```
+
+### PostOnlyParam
+
+```rust
+pub enum PostOnlyParam {
+    None,           // No post-only requirement
+    MustPostOnly,   // Order must be posted as maker
+    TryPostOnly,    // Try to post, cancel if taker
+    Slide,          // Slide price to avoid taking
+}
+```
+
+### OrderTriggerCondition
+
+```rust
+pub enum OrderTriggerCondition {
+    Above,
+    Below,
+    TriggeredAbove,
+    TriggeredBelow,
+}
+```

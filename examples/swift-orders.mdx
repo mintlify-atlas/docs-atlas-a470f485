@@ -1,0 +1,169 @@
+---
+title: Swift orders
+description: Learn about Swift order execution in drift-rs with maker and taker examples
+---
+
+Swift orders enable fast, off-chain order matching on Drift Protocol. This page covers both taking and making swift orders.
+
+## Overview
+
+Swift orders are pre-signed orders that can be executed by anyone who has the signature. They enable:
+
+- **Fast execution** - Orders are signed off-chain and submitted by fillers
+- **MEV protection** - Orders can specify auction parameters to protect against front-running
+- **Deposit trades** - Users can deposit collateral and trade in a single transaction
+
+<CardGroup cols={2}>
+  <Card title="Swift Taker" icon="hand-pointer" href="/examples/swift-taker">
+    Place swift taker orders with deposit trades
+  </Card>
+  <Card title="Swift Maker" icon="hands-holding-circle" href="/examples/swift-maker">
+    Fill swift orders as a maker to earn fees
+  </Card>
+</CardGroup>
+
+## Swift Taker Example
+
+The swift taker example shows how to place swift orders that can be filled by makers.
+
+### Key Features
+
+- Subscribe to swift order feed via WebSocket
+- Place taker orders with deposit collateral
+- Configure auction parameters for MEV protection
+- Handle order sanitization
+
+### Basic Usage
+
+```rust
+use drift_rs::{DriftClient, Context, Wallet};
+use solana_sdk::signature::Keypair;
+
+#[tokio::main]
+async fn main() {
+    let wallet = Wallet::from(Keypair::new());
+    let client = DriftClient::new(
+        Context::MainNet,
+        RpcClient::new("https://api.mainnet-beta.solana.com"),
+        wallet.clone(),
+    ).await.unwrap();
+
+    // Subscribe to swift orders
+    let markets = vec![MarketId::perp(0)];
+    let mut swift_stream = client
+        .subscribe_swift_orders(
+            &markets,
+            Some(true),  // Accept sanitized orders
+            Some(true),  // Accept deposit trades
+            None,        // Use default swift WS URL
+        )
+        .await
+        .unwrap();
+
+    // Process swift orders
+    while let Some(order_info) = swift_stream.next().await {
+        println!("Received swift order: {:?}", order_info);
+        // Add your order matching logic here
+    }
+}
+```
+
+[View full swift-taker example →](/examples/swift-taker)
+
+## Swift Maker Example
+
+The swift maker example demonstrates how to fill swift orders as a liquidity provider.
+
+### Key Features
+
+- Subscribe to real-time swift order feed
+- Evaluate order profitability
+- Fill orders to earn maker fees
+- Handle both regular and deposit+trade orders
+
+### Basic Usage
+
+```rust
+use drift_rs::{DriftClient, Wallet};
+
+#[tokio::main]
+async fn main() {
+    let client = DriftClient::new(
+        Context::MainNet,
+        rpc_client,
+        wallet,
+    ).await.unwrap();
+
+    // Subscribe to all perp markets for swift orders
+    let markets = client.get_all_perp_market_ids();
+    
+    let mut swift_stream = client
+        .subscribe_swift_orders(&markets, None, None, None)
+        .await
+        .unwrap();
+
+    while let Some(order_info) = swift_stream.next().await {
+        // Evaluate if order is profitable to fill
+        if is_profitable(&order_info) {
+            // Fill the order
+            fill_swift_order(&client, &order_info).await;
+        }
+    }
+}
+```
+
+[View full swift-maker example →](/examples/swift-maker)
+
+## Order Verification
+
+When working with swift orders, always verify:
+
+<Note>
+**Security Checks**
+- Verify the order signature is valid
+- Check the order hasn't expired
+- Validate auction parameters
+- Ensure sufficient collateral for deposit trades
+</Note>
+
+```rust
+// Verify order signature
+let is_valid = order_info.verify_signature();
+
+// Check if order uses authority or delegate signature
+let signature_type = order_info.signature_type();
+
+// Get the underlying order data
+let order = order_info.order();
+```
+
+## Auction Parameters
+
+Swift orders can specify auction parameters to protect against MEV:
+
+```rust
+let order_params = OrderParams {
+    // ... other fields
+    auction_duration: Some(30),      // 30 slots
+    auction_start_price: Some(price - 10),  // Start 10 ticks below
+    auction_end_price: Some(price + 10),    // End 10 ticks above
+    // ...
+};
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Swift Taker Details" icon="arrow-right" href="/examples/swift-taker">
+    Complete swift taker implementation
+  </Card>
+  <Card title="Swift Maker Details" icon="arrow-right" href="/examples/swift-maker">
+    Complete swift maker implementation
+  </Card>
+  <Card title="Order API" icon="code" href="/api/orders/order">
+    Order struct reference
+  </Card>
+  <Card title="Swift Subscriber" icon="plug" href="/api/subscribers/swift-order-subscriber">
+    Swift order subscriber API
+  </Card>
+</CardGroup>

@@ -1,0 +1,93 @@
+---
+title: 'Examples Overview'
+description: 'Explore practical examples demonstrating various use cases of the drift-rs SDK'
+---
+
+The drift-rs SDK includes a comprehensive set of examples demonstrating different use cases and features. Each example is a complete, runnable application that you can use as a starting point for your own projects.
+
+## Available Examples
+
+<CardGroup cols={2}>
+  <Card title="Market Maker" icon="chart-line" href="/examples/market-maker">
+    Build automated market making bots with WebSocket or gRPC subscriptions
+  </Card>
+  
+  <Card title="DLOB Builder" icon="layer-group" href="/examples/dlob-builder">
+    Build and serve a live decentralized limit order book with REST API
+  </Card>
+  
+  <Card title="Event Subscriber" icon="bolt" href="/examples/event-subscriber">
+    Subscribe to and process real-time Drift protocol events
+  </Card>
+  
+  <Card title="Swift Taker" icon="rocket" href="/examples/swift-taker">
+    Place swift taker orders with isolated positions and deposits
+  </Card>
+  
+  <Card title="Swift Maker" icon="hand-holding-dollar" href="/examples/swift-maker">
+    Fill swift orders as a maker and earn fees
+  </Card>
+  
+  <Card title="Place and Take" icon="handshake" href="/examples/place-and-take">
+    Place orders and match with top makers in one transaction
+  </Card>
+  
+  <Card title="DLOB Matching" icon="arrows-left-right" href="/examples/dlob-matching">
+    Understand L3 order retrieval and oracle price importance
+  </Card>
+  
+  <Card title="Drift Client Callbacks" icon="bell" href="/examples/drift-client-callbacks">
+    Monitor market updates using account subscription callbacks
+  </Card>
+  
+  <Card title="Simple Margin Calculation" icon="calculator" href="/examples/simple-margin-calculation">
+    Calculate simplified margin requirements for positions
+  </Card>
+</CardGroup>
+
+## Running Examples
+
+All examples are located in the `examples/` directory of the drift-rs repository. To run an example:
+
+```bash
+# Clone the repository
+git clone https://github.com/drift-labs/drift-rs.git
+cd drift-rs
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your configuration
+
+# Run an example
+cargo run --example market-maker
+```
+
+## Common Prerequisites
+
+Most examples require:
+
+- **RPC_URL**: Solana RPC endpoint (MainNet or DevNet)
+- **PRIVATE_KEY**: Base58-encoded private key for signing transactions
+- **GRPC_URL** (optional): gRPC endpoint for real-time data
+- **GRPC_X_TOKEN** (optional): Authentication token for gRPC
+
+## Example Categories
+
+### Trading Bots
+- **Market Maker**: Automated market making with continuous quoting
+- **Swift Maker**: Fill swift orders as a maker
+- **Swift Taker**: Place swift orders as a taker
+
+### Order Book & Data
+- **DLOB Builder**: Build and serve a live order book
+- **DLOB Matching**: Work with L3 order data
+- **Event Subscriber**: Process protocol events in real-time
+
+### Advanced Features
+- **Place and Take**: Atomic order placement and matching
+- **Drift Client Callbacks**: Custom subscription handlers
+- **Simple Margin Calculation**: Calculate margin requirements
+
+## Next Steps
+
+Explore each example in detail to learn how to implement specific features in your application.

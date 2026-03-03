@@ -1,0 +1,371 @@
+---
+title: 'SpotMarket'
+description: 'Spot market account structure containing market configuration and state'
+---
+
+## Overview
+
+The `SpotMarket` struct represents a Drift spot market account. It contains all configuration parameters, balance information, and state for a spot market including oracle data, interest rates, fees, and collateral weights.
+
+## Account Structure
+
+### Core Fields
+
+<ParamField path="pubkey" type="Pubkey">
+  The public key address of this spot market account
+</ParamField>
+
+<ParamField path="oracle" type="Pubkey">
+  The oracle account address providing price data for this market
+</ParamField>
+
+<ParamField path="mint" type="Pubkey">
+  The SPL token mint address for this market's asset
+</ParamField>
+
+<ParamField path="vault" type="Pubkey">
+  The token account holding deposited assets for this market
+</ParamField>
+
+<ParamField path="name" type="[u8; 32]">
+  Human-readable name of the market (32-byte array)
+</ParamField>
+
+<ParamField path="market_index" type="u16">
+  Unique identifier index for this spot market
+</ParamField>
+
+### Oracle and Price Data
+
+<ParamField path="historical_oracle_data" type="HistoricalOracleData">
+  Historical oracle price information and statistics
+</ParamField>
+
+<ParamField path="oracle_source" type="OracleSource">
+  The type of oracle being used (e.g., Pyth, Switchboard)
+</ParamField>
+
+<ParamField path="historical_index_data" type="HistoricalIndexData">
+  Historical interest rate index data
+</ParamField>
+
+### Balance Information
+
+<ParamField path="deposit_balance" type="u128">
+  Total deposited balance in the market (in token's base units)
+</ParamField>
+
+<ParamField path="borrow_balance" type="u128">
+  Total borrowed balance in the market (in token's base units)
+</ParamField>
+
+<ParamField path="cumulative_deposit_interest" type="u128">
+  Cumulative interest earned by depositors since market inception
+</ParamField>
+
+<ParamField path="cumulative_borrow_interest" type="u128">
+  Cumulative interest paid by borrowers since market inception
+</ParamField>
+
+<ParamField path="max_token_deposits" type="u64">
+  Maximum allowed deposit amount for this market
+</ParamField>
+
+### TWAP (Time-Weighted Average Price) Data
+
+<ParamField path="deposit_token_twap" type="u64">
+  Time-weighted average of total deposits
+</ParamField>
+
+<ParamField path="borrow_token_twap" type="u64">
+  Time-weighted average of total borrows
+</ParamField>
+
+<ParamField path="utilization_twap" type="u64">
+  Time-weighted average utilization rate
+</ParamField>
+
+<ParamField path="last_twap_ts" type="u64">
+  Unix timestamp of last TWAP update
+</ParamField>
+
+### Interest Rate Parameters
+
+<ParamField path="optimal_utilization" type="u32">
+  Target utilization rate for optimal interest rates (in basis points)
+</ParamField>
+
+<ParamField path="optimal_borrow_rate" type="u32">
+  Interest rate at optimal utilization (in basis points per year)
+</ParamField>
+
+<ParamField path="max_borrow_rate" type="u32">
+  Maximum borrow interest rate (in basis points per year)
+</ParamField>
+
+<ParamField path="min_borrow_rate" type="u8">
+  Minimum borrow interest rate
+</ParamField>
+
+<ParamField path="last_interest_ts" type="u64">
+  Unix timestamp of last interest rate update
+</ParamField>
+
+### Risk Parameters
+
+<ParamField path="initial_asset_weight" type="u32">
+  Initial collateral weight for deposits (in basis points, e.g., 8000 = 80%)
+</ParamField>
+
+<ParamField path="maintenance_asset_weight" type="u32">
+  Maintenance collateral weight for deposits (in basis points)
+</ParamField>
+
+<ParamField path="initial_liability_weight" type="u32">
+  Initial weight for borrows when calculating collateral requirements
+</ParamField>
+
+<ParamField path="maintenance_liability_weight" type="u32">
+  Maintenance weight for borrows when calculating collateral requirements
+</ParamField>
+
+<ParamField path="imf_factor" type="u32">
+  Initial margin fraction factor for position size scaling
+</ParamField>
+
+<ParamField path="liquidator_fee" type="u32">
+  Fee paid to liquidators (in basis points)
+</ParamField>
+
+<ParamField path="if_liquidation_fee" type="u32">
+  Insurance fund liquidation fee (in basis points)
+</ParamField>
+
+<ParamField path="scale_initial_asset_weight_start" type="u64">
+  Deposit size at which initial asset weight scaling begins
+</ParamField>
+
+### Order Configuration
+
+<ParamField path="order_step_size" type="u64">
+  Minimum order quantity increment (order sizes must be multiples of this)
+</ParamField>
+
+<ParamField path="order_tick_size" type="u64">
+  Minimum price increment (prices must be multiples of this)
+</ParamField>
+
+<ParamField path="min_order_size" type="u64">
+  Minimum allowed order size
+</ParamField>
+
+<ParamField path="max_position_size" type="u64">
+  Maximum position size allowed
+</ParamField>
+
+<ParamField path="orders_enabled" type="bool">
+  Whether trading is enabled for this market
+</ParamField>
+
+### Fee Pools
+
+<ParamField path="revenue_pool" type="PoolBalance">
+  Protocol revenue pool balance
+</ParamField>
+
+<ParamField path="spot_fee_pool" type="PoolBalance">
+  Spot trading fee pool balance
+</ParamField>
+
+<ParamField path="total_spot_fee" type="u128">
+  Total spot fees collected
+</ParamField>
+
+<ParamField path="total_swap_fee" type="u64">
+  Total swap fees collected
+</ParamField>
+
+### Insurance Fund
+
+<ParamField path="insurance_fund" type="InsuranceFund">
+  Insurance fund configuration and balance
+</ParamField>
+
+### Social Loss
+
+<ParamField path="total_social_loss" type="u128">
+  Total socialized loss in base asset
+</ParamField>
+
+<ParamField path="total_quote_social_loss" type="u128">
+  Total socialized loss in quote asset
+</ParamField>
+
+### Market Status
+
+<ParamField path="status" type="MarketStatus">
+  Current operational status of the market (Active, ReduceOnly, etc.)
+</ParamField>
+
+<ParamField path="asset_tier" type="AssetTier">
+  Risk classification of the asset (Collateral, Protected, Cross, Isolated)
+</ParamField>
+
+<ParamField path="paused_operations" type="u8">
+  Bitfield of paused operations
+</ParamField>
+
+<ParamField path="if_paused_operations" type="u8">
+  Bitfield of insurance fund paused operations
+</ParamField>
+
+### Flash Loans
+
+<ParamField path="flash_loan_amount" type="u64">
+  Current outstanding flash loan amount
+</ParamField>
+
+<ParamField path="flash_loan_initial_token_amount" type="u64">
+  Initial token amount for flash loan tracking
+</ParamField>
+
+### Token Program
+
+<ParamField path="token_program_flag" type="u8">
+  Flags indicating token program type (SPL Token vs Token-2022)
+</ParamField>
+
+<ParamField path="decimals" type="u32">
+  Number of decimal places for the token
+</ParamField>
+
+### Record IDs
+
+<ParamField path="next_fill_record_id" type="u64">
+  Next fill record identifier
+</ParamField>
+
+<ParamField path="next_deposit_record_id" type="u64">
+  Next deposit record identifier
+</ParamField>
+
+### Miscellaneous
+
+<ParamField path="withdraw_guard_threshold" type="u64">
+  Threshold for withdrawal guards
+</ParamField>
+
+<ParamField path="expiry_ts" type="i64">
+  Unix timestamp when market expires (0 if no expiry)
+</ParamField>
+
+<ParamField path="fee_adjustment" type="i16">
+  Fee adjustment factor
+</ParamField>
+
+<ParamField path="max_token_borrows_fraction" type="u16">
+  Maximum fraction of deposits that can be borrowed
+</ParamField>
+
+<ParamField path="pool_id" type="u8">
+  Associated pool identifier
+</ParamField>
+
+<ParamField path="fuel_boost_deposits" type="u8">
+  Fuel boost multiplier for deposits
+</ParamField>
+
+<ParamField path="fuel_boost_borrows" type="u8">
+  Fuel boost multiplier for borrows
+</ParamField>
+
+<ParamField path="fuel_boost_taker" type="u8">
+  Fuel boost multiplier for taker fees
+</ParamField>
+
+<ParamField path="fuel_boost_maker" type="u8">
+  Fuel boost multiplier for maker fees
+</ParamField>
+
+<ParamField path="fuel_boost_insurance" type="u8">
+  Fuel boost multiplier for insurance fund contributions
+</ParamField>
+
+## Methods
+
+The `SpotMarket` struct implements the `Market` trait from `marketmap.rs`:
+
+### market_index()
+
+```rust
+fn market_index(&self) -> u16
+```
+
+Returns the market index identifier.
+
+### oracle_info()
+
+```rust
+fn oracle_info(&self) -> (MarketId, Pubkey, OracleSource)
+```
+
+Returns a tuple containing:
+- `MarketId` - The spot market ID
+- `Pubkey` - The oracle account address
+- `OracleSource` - The oracle source type
+
+### token_program()
+
+```rust
+pub fn token_program(&self) -> Pubkey
+```
+
+Returns the token program address (either SPL Token or Token-2022).
+
+**Returns:** The appropriate token program Pubkey based on `token_program_flag`.
+
+### is_token_2022_program()
+
+```rust
+pub fn is_token_2022_program(&self) -> bool
+```
+
+Checks if this market uses the Token-2022 program.
+
+**Returns:** `true` if using Token-2022, `false` otherwise.
+
+### has_transfer_hook()
+
+```rust
+pub fn has_transfer_hook(&self) -> bool
+```
+
+Checks if the token has a transfer hook extension (Token-2022 feature).
+
+**Returns:** `true` if transfer hook is enabled.
+
+## Usage Example
+
+```rust
+use drift::accounts::SpotMarket;
+use drift::MarketMap;
+
+// Get a spot market from the market map
+let spot_market_data = market_map.get(&market_index)?;
+let spot_market = &spot_market_data.data;
+
+// Access market properties
+let market_index = spot_market.market_index();
+let (market_id, oracle, oracle_source) = spot_market.oracle_info();
+let is_token_2022 = spot_market.is_token_2022_program();
+
+println!("Market: {}", market_index);
+println!("Oracle: {}", oracle);
+println!("Deposit Balance: {}", spot_market.deposit_balance);
+println!("Borrow Balance: {}", spot_market.borrow_balance);
+```
+
+## See Also
+
+- [PerpMarket](/api/markets/perp-market) - Perpetual futures market structure
+- [MarketMap](/api/markets/market-map) - Market subscription and management

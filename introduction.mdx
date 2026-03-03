@@ -1,0 +1,132 @@
+---
+title: 'Introduction to drift-rs'
+description: 'High-performance Rust SDK for building offchain clients for Drift V2 protocol on Solana'
+---
+
+<img
+  src="https://uploads-ssl.webflow.com/611580035ad59b20437eb024/616f97a42f5637c4517d0193_Logo%20(1)%20(1).png"
+  alt="Drift Protocol"
+  height="120"
+/>
+
+# drift-rs SDK
+
+Experimental, high-performance Rust SDK for building offchain clients for [Drift V2](https://github.com/drift-labs/protocol-v2) protocol on Solana. Built for speed, reliability, and real-time trading applications.
+
+## What is drift-rs?
+
+drift-rs is a powerful Rust SDK that provides a complete toolkit for interacting with the Drift Protocol. It's designed around a subscription model where live account updates are transparently cached and made accessible via accessor methods, giving you real-time access to market data, oracle prices, and account states.
+
+<CardGroup cols={2}>
+  <Card title="Real-time Subscriptions" icon="signal">
+    Subscribe to markets, oracles, and accounts via WebSocket or gRPC for live updates with minimal latency
+  </Card>
+  <Card title="Spot & Perpetual Markets" icon="chart-line">
+    Full support for both spot and perpetual futures markets with comprehensive trading operations
+  </Card>
+  <Card title="Oracle Integration" icon="eye">
+    Direct integration with Pyth and other oracle price feeds for accurate market pricing
+  </Card>
+  <Card title="DLOB (Decentralized Limit Order Book)" icon="book">
+    Build and query L2/L3 orderbook snapshots for market making and trading strategies
+  </Card>
+  <Card title="Transaction Builder" icon="hammer">
+    Intuitive transaction builder for placing orders, managing positions, and executing trades
+  </Card>
+  <Card title="Position Management" icon="wallet">
+    Track and manage perp and spot positions with real-time P&L calculations
+  </Card>
+  <Card title="JIT (Just-In-Time) Trading" icon="bolt">
+    Place-and-take functionality for immediate order matching with top makers
+  </Card>
+  <Card title="Event Streaming" icon="stream">
+    Subscribe to order fills, cancellations, funding payments, and other protocol events
+  </Card>
+</CardGroup>
+
+## Key Features
+
+### Subscription Model
+
+The `DriftClient` is built on a subscription model that provides:
+- **WebSocket subscriptions** for low-latency market and oracle updates
+- **gRPC subscriptions** for advanced use cases with automatic market/oracle subscription
+- **Transparent caching** where subscribed data is automatically cached locally
+- **Fallback to RPC** when not subscribed, for flexible ad-hoc queries
+
+### High Performance
+
+- Written in Rust for maximum performance and memory efficiency
+- Zero-copy deserialization where possible
+- Efficient caching layer for subscribed accounts
+- Built on tokio async runtime for concurrent operations
+
+### Developer Experience
+
+- Type-safe API with comprehensive type definitions
+- Automatically generated IDL types from the Drift program
+- Clone-able client for easy sharing across async tasks
+- Rich error handling with descriptive error types
+
+## Architecture
+
+```rust
+use drift_rs::{DriftClient, Context, RpcClient, Wallet, MarketId};
+use solana_sdk::signature::Keypair;
+
+// Initialize client
+let client = DriftClient::new(
+    Context::MainNet,
+    RpcClient::new("https://api.mainnet-beta.solana.com"),
+    Keypair::new().into(),
+)
+.await
+.expect("connects");
+
+// Subscribe to live updates
+let markets = [MarketId::perp(0), MarketId::spot(1)];
+client.subscribe_markets(&markets).await.unwrap();
+client.subscribe_oracles(&markets).await.unwrap();
+
+// Access cached data instantly
+let sol_price = client.try_get_oracle_price_data_and_slot(MarketId::perp(0));
+```
+
+## Use Cases
+
+drift-rs is perfect for:
+
+- **Market Making Bots**: Build sophisticated market making strategies with real-time order book data
+- **Trading Bots**: Execute automated trading strategies with low-latency market access
+- **Analytics Tools**: Monitor markets, positions, and protocol events for analysis
+- **Arbitrage Systems**: Detect and execute arbitrage opportunities across markets
+- **Risk Management**: Track positions and P&L in real-time for portfolio management
+- **Liquidation Bots**: Monitor underwater positions and execute liquidations
+
+## Get Started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install drift-rs and set up your development environment
+  </Card>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Build your first drift-rs application in minutes
+  </Card>
+  <Card title="API Reference" icon="code" href="https://docs.rs/drift-rs/latest/drift_rs/">
+    Explore the complete API documentation
+  </Card>
+  <Card title="Examples" icon="flask" href="https://github.com/drift-labs/drift-rs/tree/master/examples">
+    Browse real-world examples and use cases
+  </Card>
+</CardGroup>
+
+## Community & Support
+
+- **Discord**: Join the [Drift Discord](https://discord.com/channels/849494028176588802/878700556904980500) for community support
+- **Documentation**: Visit the [official docs](https://docs.drift.trade/developer-resources/sdk-documentation)
+- **GitHub**: Report issues and contribute on [GitHub](https://github.com/drift-labs/drift-rs)
+- **Crates.io**: View releases on [crates.io](https://crates.io/crates/drift-rs)
+
+<Note>
+drift-rs is experimental and under active development. Always test thoroughly before using in production.
+</Note>

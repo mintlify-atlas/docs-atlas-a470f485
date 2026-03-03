@@ -1,0 +1,137 @@
+---
+title: "UserStats"
+description: "UserStats account tracking trading statistics, referrals, and fuel rewards for a user"
+---
+
+The `UserStats` account tracks aggregate statistics and settings across all sub-accounts for a given authority. It includes trading volume, referral information, and fuel rewards.
+
+## Account Structure
+
+<ResponseField name="authority" type="Pubkey">
+  The wallet address that owns these stats
+</ResponseField>
+
+<ResponseField name="referrer" type="Pubkey">
+  The referrer's wallet address (if this user was referred)
+</ResponseField>
+
+<ResponseField name="fees" type="UserFees">
+  Detailed fee statistics for the user
+</ResponseField>
+
+<ResponseField name="next_epoch_ts" type="i64">
+  Timestamp when the next fee epoch begins
+</ResponseField>
+
+<ResponseField name="maker_volume30d" type="u64">
+  Rolling 30-day maker volume
+</ResponseField>
+
+<ResponseField name="taker_volume30d" type="u64">
+  Rolling 30-day taker volume
+</ResponseField>
+
+<ResponseField name="filler_volume30d" type="u64">
+  Rolling 30-day filler volume
+</ResponseField>
+
+<ResponseField name="last_maker_volume30d_ts" type="i64">
+  Timestamp of last maker volume update
+</ResponseField>
+
+<ResponseField name="last_taker_volume30d_ts" type="i64">
+  Timestamp of last taker volume update
+</ResponseField>
+
+<ResponseField name="last_filler_volume30d_ts" type="i64">
+  Timestamp of last filler volume update
+</ResponseField>
+
+<ResponseField name="if_staked_quote_asset_amount" type="u64">
+  Amount of quote asset staked in the insurance fund
+</ResponseField>
+
+<ResponseField name="number_of_sub_accounts" type="u16">
+  Current number of active sub-accounts
+</ResponseField>
+
+<ResponseField name="number_of_sub_accounts_created" type="u16">
+  Total number of sub-accounts ever created
+</ResponseField>
+
+<ResponseField name="referrer_status" type="u8">
+  Status flags for referrer/referral relationships
+</ResponseField>
+
+<ResponseField name="disable_update_perp_bid_ask_twap" type="bool">
+  Whether to disable updating perp bid/ask TWAP
+</ResponseField>
+
+<ResponseField name="paused_operations" type="u8">
+  Bitmap of paused operations for this user
+</ResponseField>
+
+<ResponseField name="fuel_overflow_status" type="u8">
+  Status of fuel overflow mechanism
+</ResponseField>
+
+<ResponseField name="fuel_insurance" type="u32">
+  Fuel points earned from insurance fund staking
+</ResponseField>
+
+<ResponseField name="fuel_deposits" type="u32">
+  Fuel points earned from deposits
+</ResponseField>
+
+<ResponseField name="fuel_borrows" type="u32">
+  Fuel points earned from borrows
+</ResponseField>
+
+<ResponseField name="fuel_positions" type="u32">
+  Fuel points earned from positions
+</ResponseField>
+
+<ResponseField name="fuel_taker" type="u32">
+  Fuel points earned from taker trades
+</ResponseField>
+
+<ResponseField name="fuel_maker" type="u32">
+  Fuel points earned from maker trades
+</ResponseField>
+
+<ResponseField name="if_staked_gov_token_amount" type="u64">
+  Amount of governance token staked in the insurance fund
+</ResponseField>
+
+<ResponseField name="last_fuel_if_bonus_update_ts" type="u32">
+  Timestamp of the last fuel insurance fund bonus update
+</ResponseField>
+
+## Usage
+
+```rust
+use drift_rs::types::UserStats;
+
+// Get user stats account data
+let user_stats: UserStats = drift_client.get_user_stats(&authority).await?;
+
+// Access statistics
+println!("30d Maker Volume: {}", user_stats.maker_volume30d);
+println!("30d Taker Volume: {}", user_stats.taker_volume30d);
+println!("Sub-accounts: {}", user_stats.number_of_sub_accounts);
+
+// Check referrer status
+if user_stats.is_referrer() {
+    println!("User is a referrer");
+}
+if user_stats.is_referred() {
+    println!("User was referred by: {}", user_stats.referrer);
+}
+```
+
+## Helper Methods
+
+The `UserStats` struct implements helper methods:
+
+- `is_referrer()` - Returns true if the user is a referrer
+- `is_referred()` - Returns true if the user was referred by someone

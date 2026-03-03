@@ -1,0 +1,437 @@
+---
+title: 'Simple Margin Calculation Example'
+description: 'Calculate simplified margin requirements for user positions'
+---
+
+This example demonstrates how to use the simplified margin calculation API to compute margin requirements for user positions. This is useful for risk management and position monitoring.
+
+## What It Does
+
+The margin calculation example:
+- Shows how to use the `MarketState` struct
+- Demonstrates setting up market and oracle data
+- Calculates margin requirements for user positions
+- Explains initial vs maintenance margin
+- Provides a foundation for risk management systems
+
+## Complete Source Code
+
+```rust
+use drift_rs::MarketState;
+use drift_rs::drift_idl::{
+    accounts::{SpotMarket, PerpMarket, User},
+    types::MarginRequirementType,
+};
+use drift_rs::ffi::OraclePriceData;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("Drift Simplified Margin Calculation Example");
+
+    // Create a new market state
+    let market_state = MarketState::new();
+
+    // Example: Add a spot market (you would populate this with real data)
+    let spot_market = SpotMarket {
+        market_index: 0,
+        // ... other fields would be populated with real data
+        ..Default::default()
+    };
+
+    // Example: Add a perp market
+    let perp_market = PerpMarket {
+        market_index: 0,
+        // ... other fields would be populated with real data
+        ..Default::default()
+    };
+
+    // Example: Add oracle price data
+    let oracle_price = OraclePriceData {
+        price: 100_000_000, // $100 in price precision
+        // ... other fields would be populated with real data
+        ..Default::default()
+    };
+
+    // Add markets and oracle data to the state
+    market_state.set_spot_market(spot_market);
+    market_state.set_perp_market(perp_market);
+    market_state.set_spot_oracle_price(0, oracle_price);
+
+    // Example: Create a user (you would populate this with real data)
+    let user = User {
+        // ... fields would be populated with real user data
+        ..Default::default()
+    };
+
+    // Calculate simplified margin requirement
+    let margin_calc = market_state.calculate_simplified_margin_requirement(
+        &user,
+        MarginRequirementType::Initial,
+        None, // margin_buffer: Option<u32>
+    )?;
+
+    println!("Margin Calculation Results:");
+    println!("  Total Collateral: {}", margin_calc.total_collateral);
+    println!("  Margin Requirement: {}", margin_calc.margin_requirement);
+    
+    Ok(())
+}
+```
+
+## Key Concepts
+
+### MarketState
+
+The `MarketState` struct holds all market and oracle data needed for calculations:
+```rust
+let market_state = MarketState::new();
+```
+
+It provides a centralized way to:
+- Store market configurations
+- Maintain oracle prices
+- Calculate margin requirements
+- Perform risk calculations
+
+### Margin Requirement Types
+
+Drift uses two types of margin requirements:
+
+**Initial Margin:**
+```rust
+MarginRequirementType::Initial
+```
+- Required to open new positions
+- Higher requirement (more conservative)
+- Typically 5-20% depending on market
+
+**Maintenance Margin:**
+```rust
+MarginRequirementType::Maintenance
+```
+- Required to keep positions open
+- Lower requirement (less conservative)
+- Typically 2.5-10% depending on market
+- Liquidation occurs if violated
+
+### Margin Calculation Result
+
+```rust
+pub struct MarginCalculation {
+    pub total_collateral: i128,      // Total collateral value
+    pub margin_requirement: u128,    // Required margin
+    pub free_collateral: i128,       // Available collateral
+    // ...
+}
+```
+
+## Real-World Usage
+
+In practice, you would populate the market state with real data from the Drift client:
+
+```rust
+use drift_rs::{DriftClient, RpcClient, Wallet, Context};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let drift = DriftClient::new(
+        Context::MainNet,
+        RpcClient::new("https://api.mainnet-beta.solana.com".to_string()),
+        wallet,
+    )
+    .await?;
+
+    // Get real market data
+    let perp_market = drift.try_get_perp_market_account(0)?;
+    let spot_market = drift.try_get_spot_market_account(0)?;
+    
+    // Get real oracle prices
+    let oracle_data = drift.try_get_oracle_price_data_and_slot(
+        MarketId::perp(0)
+    )?;
+
+    // Get user account
+    let user_pubkey = drift.wallet().default_sub_account();
+    let user = drift.try_get_account(&user_pubkey)?;
+
+    // Setup market state
+    let market_state = MarketState::new();
+    market_state.set_perp_market(perp_market);
+    market_state.set_spot_market(spot_market);
+    market_state.set_perp_oracle_price(0, oracle_data.data);
+
+    // Calculate margin
+    let margin = market_state.calculate_simplified_margin_requirement(
+        &user,
+        MarginRequirementType::Initial,
+        None,
+    )?;
+
+    println!("Total Collateral: ${:.2}", 
+        margin.total_collateral as f64 / 1_000_000.0
+    );
+    println!("Margin Requirement: ${:.2}", 
+        margin.margin_requirement as f64 / 1_000_000.0
+    );
+    println!("Free Collateral: ${:.2}", 
+        margin.free_collateral as f64 / 1_000_000.0
+    );
+
+    Ok(())
+}
+```
+
+## Margin Buffer
+
+Add an extra safety margin:
+```rust
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Initial,
+    Some(1000), // Add 10% buffer (in basis points)
+)?;
+```
+
+This is useful for:
+- Conservative risk management
+- Preventing edge-case liquidations
+- Accounting for price volatility
+
+## Use Cases
+
+### 1. Position Sizing
+
+Calculate max position size:
+```rust
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Initial,
+    None,
+)?;
+
+let max_position_value = margin.free_collateral / margin_ratio;
+```
+
+### 2. Liquidation Risk Monitoring
+
+Check if user is at risk:
+```rust
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Maintenance,
+    None,
+)?;
+
+if margin.total_collateral < margin.margin_requirement as i128 {
+    println!("⚠️ User is at risk of liquidation!");
+}
+```
+
+### 3. Available Margin
+
+Check how much margin is available for new positions:
+```rust
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Initial,
+    None,
+)?;
+
+let available_for_trading = margin.free_collateral;
+if available_for_trading <= 0 {
+    println!("No available margin for new positions");
+}
+```
+
+### 4. Multi-Position Analysis
+
+Analyze margin usage across positions:
+```rust
+for user_account in user_accounts {
+    let margin = market_state.calculate_simplified_margin_requirement(
+        &user_account,
+        MarginRequirementType::Initial,
+        None,
+    )?;
+    
+    let utilization = (margin.margin_requirement as f64 
+        / margin.total_collateral as f64) * 100.0;
+    
+    println!("User {}: {:.1}% margin utilization", 
+        user_account.authority, 
+        utilization
+    );
+}
+```
+
+## Advanced Features
+
+### Cross-Margin Calculation
+
+Calculate margin across all positions:
+```rust
+let all_perp_markets = drift.get_all_perp_market_ids();
+let all_spot_markets = drift.get_all_spot_market_ids();
+
+for market_id in all_perp_markets {
+    let market = drift.try_get_perp_market_account(market_id.index())?;
+    market_state.set_perp_market(market);
+    
+    let oracle = drift.try_get_oracle_price_data_and_slot(market_id)?;
+    market_state.set_perp_oracle_price(market_id.index(), oracle.data);
+}
+
+let total_margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Initial,
+    None,
+)?;
+```
+
+### Real-Time Monitoring
+
+Continuously monitor margin:
+```rust
+loop {
+    // Update oracle prices
+    for market_id in market_ids {
+        let oracle = drift.try_get_oracle_price_data_and_slot(market_id)?;
+        market_state.set_perp_oracle_price(market_id.index(), oracle.data);
+    }
+    
+    // Recalculate margin
+    let margin = market_state.calculate_simplified_margin_requirement(
+        &user,
+        MarginRequirementType::Maintenance,
+        None,
+    )?;
+    
+    // Check for risk
+    if margin.free_collateral < WARNING_THRESHOLD {
+        send_alert("Low margin warning");
+    }
+    
+    tokio::time::sleep(Duration::from_secs(5)).await;
+}
+```
+
+### Margin Ratio Calculations
+
+```rust
+// Calculate current margin ratio
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Maintenance,
+    None,
+)?;
+
+let margin_ratio = if margin.margin_requirement > 0 {
+    (margin.total_collateral as f64 / margin.margin_requirement as f64)
+} else {
+    f64::INFINITY
+};
+
+println!("Current margin ratio: {:.2}x", margin_ratio);
+
+if margin_ratio < 1.1 {
+    println!("⚠️ Danger: Margin ratio below 1.1x");
+} else if margin_ratio < 1.5 {
+    println!("⚠️ Warning: Margin ratio below 1.5x");
+} else {
+    println!("✅ Healthy margin ratio");
+}
+```
+
+## Best Practices
+
+1. **Update Oracle Prices:** Always use fresh oracle data
+2. **Add Buffers:** Use margin buffers for safety
+3. **Monitor Regularly:** Check margin status frequently
+4. **Handle Errors:** Margin calculations can fail
+5. **Consider All Markets:** Include all positions in calculations
+6. **Use Maintenance Margin:** For liquidation risk checks
+7. **Use Initial Margin:** For new position sizing
+
+## Common Patterns
+
+### Before Opening Position
+
+```rust
+// Check if there's enough margin
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Initial,
+    Some(500), // 5% buffer
+)?;
+
+if margin.free_collateral >= required_margin {
+    open_position().await?;
+} else {
+    println!("Insufficient margin");
+}
+```
+
+### Liquidation Check
+
+```rust
+let margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Maintenance,
+    None,
+)?;
+
+if margin.total_collateral < margin.margin_requirement as i128 {
+    trigger_liquidation(&user).await?;
+}
+```
+
+### Portfolio Health Score
+
+```rust
+let initial_margin = market_state.calculate_simplified_margin_requirement(
+    &user,
+    MarginRequirementType::Initial,
+    None,
+)?;
+
+let health_score = (initial_margin.free_collateral as f64 
+    / initial_margin.total_collateral as f64) * 100.0;
+
+println!("Portfolio health: {:.1}%", health_score);
+```
+
+## Running the Example
+
+```bash
+# Run the basic example
+cargo run --example simple-margin-calculation
+```
+
+For a real implementation, integrate with a Drift client as shown in the "Real-World Usage" section.
+
+## Interpretation
+
+**Margin Requirement:**
+- Amount of collateral needed to maintain positions
+- Based on position size and market risk parameters
+
+**Total Collateral:**
+- All deposited assets valued in USD
+- Includes spot balances and unrealized PnL
+
+**Free Collateral:**
+- Available for new positions
+- `total_collateral - margin_requirement`
+- Can be negative (at risk)
+
+## Next Steps
+
+- Implement automated risk management
+- Build a margin monitoring dashboard
+- Create liquidation prevention systems
+- Add position sizing algorithms
+
+## Related Examples
+
+- [Drift Client Callbacks](/examples/drift-client-callbacks) - Monitor account updates
+- [Market Maker](/examples/market-maker) - Use margin calculations for risk management
+- [Place and Take](/examples/place-and-take) - Check margin before placing orders

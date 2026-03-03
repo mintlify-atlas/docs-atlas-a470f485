@@ -1,80 +1,393 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quick Start'
+description: 'Get started with drift-rs in minutes with a complete working example'
 ---
 
-## Get started in three steps
+This guide will walk you through creating your first drift-rs application that connects to Drift Protocol, subscribes to markets and oracles, and fetches real-time data.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Make sure you've completed the [installation](/installation) steps and have a Rust project set up with drift-rs.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+## Basic Example: Market Data Subscriber
+
+Let's create a simple application that subscribes to market and oracle updates.
+
+<Steps>
+  <Step title="Import Required Dependencies">
+    Add the necessary imports to your `src/main.rs`:
+
+    ```rust src/main.rs
+    use drift_rs::{
+        DriftClient, RpcClient, Wallet, Context,
+        types::MarketId,
+    };
+    use solana_sdk::signature::Keypair;
+
+    #[tokio::main]
+    async fn main() -> Result<(), Box<dyn std::error::Error>> {
+        // Initialize logger
+        env_logger::init();
+
+        // Your code will go here
+        Ok(())
+    }
+    ```
+  </Step>
+
+  <Step title="Initialize DriftClient">
+    Create a DriftClient instance with your RPC endpoint:
+
+    ```rust
+    // Create RPC client
+    let rpc_url = std::env::var("RPC_URL")
+        .unwrap_or_else(|_| "https://api.mainnet-beta.solana.com".to_string());
+    let rpc_client = RpcClient::new(rpc_url);
+
+    // Create a wallet (read-only for this example)
+    let wallet = Wallet::read_only(
+        solana_sdk::pubkey!("11111111111111111111111111111111")
+    );
+
+    // Initialize Drift client
+    let client = DriftClient::new(
+        Context::MainNet,
+        rpc_client,
+        wallet,
+    )
+    .await
+    .expect("connects to Drift");
+
+    println!("✅ Connected to Drift Protocol");
+    ```
+
+    <Note>
+    For read-only operations (fetching data), you can use a dummy wallet. For signing transactions, you'll need a real keypair.
+    </Note>
+  </Step>
+
+  <Step title="Subscribe to Markets and Oracles">
+    Subscribe to specific markets to receive live updates:
+
+    ```rust
+    // Define markets to track
+    let markets = vec![
+        MarketId::perp(0),  // SOL-PERP
+        MarketId::spot(1),  // USDC spot market
+    ];
+
+    // Subscribe to market account updates
+    client.subscribe_markets(&markets)
+        .await
+        .expect("subscribes to markets");
+
+    // Subscribe to oracle price feeds
+    client.subscribe_oracles(&markets)
+        .await
+        .expect("subscribes to oracles");
+
+    println!("📡 Subscribed to {} markets", markets.len());
+    ```
+  </Step>
+
+  <Step title="Fetch Real-Time Data">
+    Access the cached data from your subscriptions:
+
+    ```rust
+    // Wait a moment for initial data to arrive
+    tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
+
+    // Get oracle price data
+    if let Some(oracle) = client.try_get_oracle_price_data_and_slot(MarketId::perp(0)) {
+        let price = oracle.data.price as f64 / 1_000_000.0; // Convert to dollars
+        println!("SOL-PERP Oracle Price: ${:.2}", price);
+        println!("  Slot: {}", oracle.slot);
+        println!("  Confidence: {}", oracle.data.confidence);
+    }
+
+    // Get market account data
+    if let Ok(perp_market) = client.try_get_perp_market_account(0) {
+        println!("\nSOL-PERP Market Info:");
+        println!("  Market Index: {}", perp_market.market_index);
+        println!("  Status: {:?}", perp_market.status);
+    }
+    ```
+  </Step>
+
+  <Step title="Clean Up">
+    Unsubscribe when you're done:
+
+    ```rust
+    // Unsubscribe from all updates
+    client.unsubscribe().await?;
+    println!("\n✅ Disconnected gracefully");
+
+    Ok(())
+    ```
+  </Step>
+</Steps>
+
+## Complete Example
+
+Here's the complete working example:
+
+```rust src/main.rs
+use drift_rs::{
+    DriftClient, RpcClient, Wallet, Context,
+    types::MarketId,
+};
+use solana_sdk::signature::Keypair;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    env_logger::init();
+
+    // Create RPC client
+    let rpc_url = std::env::var("RPC_URL")
+        .unwrap_or_else(|_| "https://api.mainnet-beta.solana.com".to_string());
+    let rpc_client = RpcClient::new(rpc_url);
+
+    // Create wallet (read-only for data fetching)
+    let wallet = Wallet::read_only(
+        solana_sdk::pubkey!("11111111111111111111111111111111")
+    );
+
+    // Initialize Drift client
+    let client = DriftClient::new(
+        Context::MainNet,
+        rpc_client,
+        wallet,
+    )
+    .await
+    .expect("connects to Drift");
+
+    println!("✅ Connected to Drift Protocol\n");
+
+    // Subscribe to markets
+    let markets = vec![
+        MarketId::perp(0),  // SOL-PERP
+        MarketId::spot(1),  // USDC
+    ];
+
+    client.subscribe_markets(&markets).await?;
+    client.subscribe_oracles(&markets).await?;
+    println!("📡 Subscribed to {} markets\n", markets.len());
+
+    // Wait for initial data
+    tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
+
+    // Fetch oracle price
+    if let Some(oracle) = client.try_get_oracle_price_data_and_slot(MarketId::perp(0)) {
+        let price = oracle.data.price as f64 / 1_000_000.0;
+        println!("SOL-PERP Oracle Price: ${:.2}", price);
+        println!("  Slot: {}", oracle.slot);
+        println!("  Confidence: {}", oracle.data.confidence);
+    }
+
+    // Fetch market data
+    if let Ok(perp_market) = client.try_get_perp_market_account(0) {
+        println!("\nSOL-PERP Market Info:");
+        println!("  Market Index: {}", perp_market.market_index);
+        println!("  Status: {:?}", perp_market.status);
+    }
+
+    // Clean up
+    client.unsubscribe().await?;
+    println!("\n✅ Disconnected gracefully");
+
+    Ok(())
+}
+```
+
+## Run Your Application
+
+```bash
+RPC_URL=https://api.mainnet-beta.solana.com cargo run
+```
+
+You should see output similar to:
+
+```
+✅ Connected to Drift Protocol
+
+📡 Subscribed to 2 markets
+
+SOL-PERP Oracle Price: $143.25
+  Slot: 285123456
+  Confidence: 50000
+
+SOL-PERP Market Info:
+  Market Index: 0
+  Status: Active
+
+✅ Disconnected gracefully
+```
+
+## Advanced Example: Subscribe with Callbacks
+
+For real-time updates, use callbacks to handle account changes as they happen:
+
+```rust
+use drift_rs::{
+    DriftClient, RpcClient, Wallet, Context,
+    types::{MarketId, AccountUpdate, accounts::PerpMarket},
+};
+use anchor_lang::AccountDeserialize;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = DriftClient::new(
+        Context::MainNet,
+        RpcClient::new("https://api.mainnet-beta.solana.com"),
+        Wallet::read_only(solana_sdk::pubkey!("11111111111111111111111111111111")),
+    )
+    .await?;
+
+    // Subscribe with a callback function
+    let markets = vec![MarketId::perp(0)];
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    client.subscribe_markets_with_callback(&markets, |update: &AccountUpdate| {
+        // Deserialize the market account
+        if let Ok(market) = PerpMarket::try_deserialize(&mut &update.data[..]) {
+            println!("Market {} updated at slot {}", 
+                market.market_index, 
+                update.slot
+            );
+        }
+    })
+    .await?;
+
+    // Keep the program running to receive updates
+    println!("Listening for updates... Press Ctrl+C to exit");
+    tokio::signal::ctrl_c().await?;
+
+    Ok(())
+}
+```
+
+## Working with User Accounts
+
+To fetch user account data and positions:
+
+```rust
+use drift_rs::{
+    DriftClient, RpcClient, Wallet, Context,
+    types::accounts::User,
+};
+use solana_sdk::signature::Keypair;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let wallet = Wallet::from(Keypair::new());
+    let client = DriftClient::new(
+        Context::MainNet,
+        RpcClient::new("https://api.mainnet-beta.solana.com"),
+        wallet.clone(),
+    )
+    .await?;
+
+    // Get the default subaccount address
+    let subaccount = wallet.default_sub_account();
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    // Subscribe to account updates
+    client.subscribe_account(&subaccount).await?;
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    // Wait for data
+    tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
+    
+    // Get account data from cache
+    if let Ok(user_account) = client.try_get_account::<User>(&subaccount) {
+        println!("Authority: {}", user_account.authority);
+        println!("Sub Account ID: {}", user_account.sub_account_id);
+        
+        // List open positions
+        for position in user_account.perp_positions {
+            if position.base_asset_amount != 0 {
+                println!("Position in market {}: {}", 
+                    position.market_index,
+                    position.base_asset_amount
+                );
+            }
+        }
+    }
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    Ok(())
+}
+```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+## Next Steps
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="API Reference" icon="book" href="https://docs.rs/drift-rs/latest/drift_rs/">
+    Explore the complete API documentation
+  </Card>
+  <Card title="Market Making Example" icon="chart-line" href="https://github.com/drift-labs/drift-rs/tree/master/examples/market-maker">
+    Learn how to build a market maker bot
+  </Card>
+  <Card title="Event Subscriber" icon="bell" href="https://github.com/drift-labs/drift-rs/tree/master/examples/event-subscriber">
+    Subscribe to order fills and protocol events
+  </Card>
+  <Card title="DLOB Builder" icon="layer-group" href="https://github.com/drift-labs/drift-rs/tree/master/examples/dlob-builder">
+    Build decentralized limit order books
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## Common Patterns
+
+### Using gRPC Subscriptions
+
+For advanced use cases, gRPC provides more features:
+
+```rust
+use drift_rs::{DriftClient, GrpcSubscribeOpts, AccountFilter};
+use drift_rs::types::accounts::User;
+use drift_rs::drift_idl::traits::Discriminator;
+
+let client = DriftClient::new(
+    Context::MainNet,
+    RpcClient::new("https://api.mainnet-beta.solana.com"),
+    wallet,
+)
+.await?;
+
+// Subscribe via gRPC (automatically subscribes to all markets and oracles)
+client.grpc_subscribe(
+    "https://grpc.example.com".into(),
+    "YOUR_API_TOKEN".into(),
+    GrpcSubscribeOpts::default()
+        .on_slot(|new_slot| {
+            println!("New slot: {}", new_slot);
+        })
+        .on_account(
+            AccountFilter::partial().with_discriminator(User::DISCRIMINATOR),
+            |account| {
+                println!("User account updated");
+            }
+        )
+).await?;
+```
+
+### Getting All Market IDs
+
+```rust
+// Get all active perp markets
+let perp_markets = client.get_all_perp_market_ids();
+
+// Get all active spot markets
+let spot_markets = client.get_all_spot_market_ids();
+
+// Get all markets (perp + spot)
+let all_markets = client.get_all_market_ids();
+
+// Subscribe to everything
+client.subscribe_markets(&all_markets).await?;
+client.subscribe_oracles(&all_markets).await?;
+```
+
+<Tip>
+The client is cheaply clone-able. You can clone it and share it across async tasks without overhead.
+</Tip>
+
+<Warning>
+Always call `client.unsubscribe().await` before your application exits to properly clean up WebSocket connections.
+</Warning>

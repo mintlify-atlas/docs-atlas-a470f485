@@ -1,122 +1,148 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Drift Rust SDK",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#9945FF",
+    "light": "#14F195",
+    "dark": "#9945FF"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/drift-labs/drift-rs"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/drift-labs/drift-rs"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "core-concepts/drift-client",
+              "core-concepts/subscription-model",
+              "core-concepts/markets-and-oracles",
+              "core-concepts/accounts-and-positions"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Guides",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "guides/connecting-to-drift",
+              "guides/subscribing-to-updates",
+              "guides/placing-orders",
+              "guides/managing-positions",
+              "guides/using-dlob",
+              "guides/grpc-subscriptions",
+              "guides/jit-trading"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Examples",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "examples/overview",
+              "examples/market-maker",
+              "examples/dlob-builder",
+              "examples/event-subscriber",
+              "examples/swift-orders"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Client",
             "pages": [
-              "api-reference/introduction"
+              "api/drift-client",
+              "api/context",
+              "api/wallet"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Markets",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/markets/spot-market",
+              "api/markets/perp-market",
+              "api/markets/market-map"
+            ]
+          },
+          {
+            "group": "Oracles",
+            "pages": [
+              "api/oracles/oracle-map",
+              "api/oracles/oracle-price-data"
+            ]
+          },
+          {
+            "group": "Accounts",
+            "pages": [
+              "api/accounts/user",
+              "api/accounts/user-stats",
+              "api/accounts/account-map"
+            ]
+          },
+          {
+            "group": "Orders & Positions",
+            "pages": [
+              "api/orders/order",
+              "api/orders/transaction-builder",
+              "api/positions/perp-position",
+              "api/positions/spot-position"
+            ]
+          },
+          {
+            "group": "DLOB",
+            "pages": [
+              "api/dlob/dlob-overview",
+              "api/dlob/dlob-builder",
+              "api/dlob/order-matching"
+            ]
+          },
+          {
+            "group": "Subscribers",
+            "pages": [
+              "api/subscribers/websocket",
+              "api/subscribers/grpc",
+              "api/subscribers/event-subscriber",
+              "api/subscribers/swift-order-subscriber"
+            ]
+          },
+          {
+            "group": "Math",
+            "pages": [
+              "api/math/margin",
+              "api/math/leverage",
+              "api/math/liquidation",
+              "api/math/auction"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/market-id",
+              "api/types/errors",
+              "api/types/events"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

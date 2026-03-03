@@ -1,0 +1,138 @@
+---
+title: "User"
+description: "User account structure representing a Drift trading account with positions, orders, and settings"
+---
+
+The `User` account is the primary account structure for a Drift trading account. It contains all spot and perp positions, active orders, and user-specific settings.
+
+## Account Structure
+
+<ResponseField name="authority" type="Pubkey">
+  The wallet address that owns and controls this user account
+</ResponseField>
+
+<ResponseField name="delegate" type="Pubkey">
+  Optional delegate address that can execute trades on behalf of the user
+</ResponseField>
+
+<ResponseField name="name" type="[u8; 32]">
+  Human-readable name for the sub-account (32-byte array)
+</ResponseField>
+
+<ResponseField name="spot_positions" type="[SpotPosition; 8]">
+  Array of up to 8 spot market positions
+</ResponseField>
+
+<ResponseField name="perp_positions" type="[PerpPosition; 8]">
+  Array of up to 8 perpetual market positions
+</ResponseField>
+
+<ResponseField name="orders" type="[Order; 32]">
+  Array of up to 32 active orders
+</ResponseField>
+
+<ResponseField name="last_add_perp_lp_shares_ts" type="i64">
+  Timestamp of the last time perp LP shares were added
+</ResponseField>
+
+<ResponseField name="total_deposits" type="u64">
+  Cumulative lifetime deposits into this account
+</ResponseField>
+
+<ResponseField name="total_withdraws" type="u64">
+  Cumulative lifetime withdrawals from this account
+</ResponseField>
+
+<ResponseField name="total_social_loss" type="u64">
+  Cumulative social loss absorbed by this account
+</ResponseField>
+
+<ResponseField name="settled_perp_pnl" type="i64">
+  Total settled perpetual PnL
+</ResponseField>
+
+<ResponseField name="cumulative_spot_fees" type="i64">
+  Cumulative fees paid on spot trades
+</ResponseField>
+
+<ResponseField name="cumulative_perp_funding" type="i64">
+  Cumulative funding payments (positive = received, negative = paid)
+</ResponseField>
+
+<ResponseField name="liquidation_margin_freed" type="u64">
+  Amount of margin freed through liquidations
+</ResponseField>
+
+<ResponseField name="last_active_slot" type="u64">
+  Slot number when the account was last active
+</ResponseField>
+
+<ResponseField name="next_order_id" type="u32">
+  The next order ID to be assigned
+</ResponseField>
+
+<ResponseField name="max_margin_ratio" type="u32">
+  Maximum custom margin ratio for this account
+</ResponseField>
+
+<ResponseField name="next_liquidation_id" type="u16">
+  The next liquidation ID to be assigned
+</ResponseField>
+
+<ResponseField name="sub_account_id" type="u16">
+  Sub-account identifier (allows multiple accounts per authority)
+</ResponseField>
+
+<ResponseField name="status" type="u8">
+  Current account status (active, liquidating, etc.)
+</ResponseField>
+
+<ResponseField name="is_margin_trading_enabled" type="bool">
+  Whether margin trading is enabled for this account
+</ResponseField>
+
+<ResponseField name="idle" type="bool">
+  Whether the account is currently idle (no open positions or orders)
+</ResponseField>
+
+<ResponseField name="open_orders" type="u8">
+  Number of currently open orders
+</ResponseField>
+
+<ResponseField name="has_open_order" type="bool">
+  Quick flag indicating if there are any open orders
+</ResponseField>
+
+<ResponseField name="open_auctions" type="u8">
+  Number of currently open auctions
+</ResponseField>
+
+<ResponseField name="has_open_auction" type="bool">
+  Quick flag indicating if there are any open auctions
+</ResponseField>
+
+<ResponseField name="margin_mode" type="MarginMode">
+  The margin mode for this account (Cross or Isolated)
+</ResponseField>
+
+<ResponseField name="pool_id" type="u8">
+  Associated liquidity pool ID
+</ResponseField>
+
+<ResponseField name="last_fuel_bonus_update_ts" type="u32">
+  Timestamp of the last fuel bonus update
+</ResponseField>
+
+## Usage
+
+```rust
+use drift_rs::types::User;
+
+// Get user account data
+let user: User = drift_client.get_user_account(&user_pubkey).await?;
+
+// Access user properties
+println!("Authority: {}", user.authority);
+println!("Sub-account ID: {}", user.sub_account_id);
+println!("Total deposits: {}", user.total_deposits);
+```
